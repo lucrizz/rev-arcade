@@ -42,6 +42,9 @@ function createGame(opts) {
     var rng = rngLib.createRng(o.seed === undefined ? 1 : o.seed);
     var blip = blipLib.createBlipDetector(cfg.BLIP);
     var groundTop = PLAY.y + PLAY.h - cfg.GROUND.h;
+    /* the figure turns about its centre: its top stays this far below the
+     * play area's, so the turned sprite stays inside it */
+    var ceiling = PLAY.y + Math.ceil(Math.sqrt(cfg.BIRD.w * cfg.BIRD.w + cfg.BIRD.h * cfg.BIRD.h) / 2 - cfg.BIRD.h / 2);
 
     var s = {
         phase: 'ready',
@@ -87,16 +90,20 @@ function createGame(opts) {
     }
     reset();
 
+    /* A blip sets the upward speed; its update (the stab grew) only ever
+     * makes it faster, and only while the figure still rises. */
     function jump(b) {
-        s.vy = -(cfg.PHYSICS.jumpMin + b.strength * (cfg.PHYSICS.jumpMax - cfg.PHYSICS.jumpMin));
+        var v = -(cfg.PHYSICS.jumpMin + b.strength * (cfg.PHYSICS.jumpMax - cfg.PHYSICS.jumpMin));
+        if (!b.update) s.vy = v;
+        else if (s.vy < 0 && v < s.vy) s.vy = v;
     }
 
     function fall(dt) {
         s.vy += cfg.PHYSICS.gravity * dt;
         if (s.vy > cfg.PHYSICS.maxFall) s.vy = cfg.PHYSICS.maxFall;
         s.y += s.vy * dt;
-        if (s.y < PLAY.y) {
-            s.y = PLAY.y;
+        if (s.y < ceiling) {
+            s.y = ceiling;
             if (s.vy < 0) s.vy = 0;
         }
     }
@@ -184,12 +191,12 @@ function createGame(opts) {
         }
         var b = blip.sample(s.now, sig.throttle);
         if (s.phase === 'ready') {
-            if (b) {
+            if (b && !b.update) {
                 s.phase = 'playing';
                 jump(b);
             }
         } else if (s.phase === 'resume') {
-            if (b) {
+            if (b && !b.update) {
                 s.phase = s.resumeTo;
                 if (s.phase === 'playing') jump(b);
                 if (s.phase === 'over') s.overMs = 0;
@@ -208,7 +215,7 @@ function createGame(opts) {
             } else {
                 s.vy = 0;
             }
-            if (b && s.overMs >= cfg.RULES.overDelayMs) {
+            if (b && !b.update && s.overMs >= cfg.RULES.overDelayMs) {
                 reset();
                 s.phase = 'playing';
                 jump(b);

@@ -164,6 +164,10 @@ function createClusterBackend(opts) {
         held: function () {
             return !ready || !active || bgState !== 'shown';
         },
+        /* the client's ref of the backdrop layer, whose state held() follows */
+        bgRef: function () {
+            return planner ? refs[planner.refOf('bg')] || 0 : 0;
+        },
         state: function () {
             return { ready: ready, active: active, layer: bgState, target: planner ? planner.target() : '',
                 bytes: sentBytes };
