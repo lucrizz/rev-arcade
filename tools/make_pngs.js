@@ -4,6 +4,7 @@
  * Writes Rev Arcade's own artwork as PNGs, from core/sprites.js:
  *   assets/sprites/atlas.png         the atlas as the cluster gets it (128x64)
  *   assets/sprites/<cell>.png        each sprite, 4x
+ *   apps/lucrizz_revarcade/.../images/revarcade_icon.png   the app's tile, 140x140
  *   tools/revarcade-widget/preview.png   a picture for the widget menu
  *                                        (not named in the drop-in yet:
  *                                        its size is open, OFFEN.md)
@@ -28,7 +29,35 @@ function outputs() {
         files['assets/sprites/' + name + '.png'] = png.encode(c.w * 4, c.h * 4, png.crop(atlas, A.w, c.x, c.y, c.w, c.h, 4));
     });
     files['tools/revarcade-widget/preview.png'] = preview(atlas);
+    files['apps/lucrizz_revarcade/package/rhmiData/variantGroups/Common/images/revarcade_icon.png'] = icon(atlas);
     return files;
+}
+
+/* 140x140, the size the car's app list shows (PUBLISHING.md "Icons"):
+ * the bird on black over the M stripes. */
+function icon(atlas) {
+    var W = 140, H = 140, A = sprites.ATLAS;
+    var px = Buffer.alloc(W * H * 4);
+    function fill(x, y, w, h, c) {
+        for (var yy = y; yy < y + h; yy++) for (var xx = x; xx < x + w; xx++) {
+            var i = (yy * W + xx) * 4;
+            px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255;
+        }
+    }
+    fill(0, 0, W, H, [0, 0, 0]);
+    fill(10, 104, 120, 6, sprites.PALETTE.L);
+    fill(10, 110, 120, 6, sprites.PALETTE.D);
+    fill(10, 116, 120, 6, sprites.PALETTE.R);
+    var c = sprites.CELLS.bird_mid, s = 6;
+    var src = png.crop(atlas, A.w, c.x, c.y, c.w, c.h, s);
+    var ox = Math.round((W - c.w * s) / 2), oy = 22;
+    for (var yy = 0; yy < c.h * s; yy++) for (var xx = 0; xx < c.w * s; xx++) {
+        var si = (yy * c.w * s + xx) * 4;
+        if (src[si + 3] === 0) continue;
+        var di = ((oy + yy) * W + ox + xx) * 4;
+        px[di] = src[si]; px[di + 1] = src[si + 1]; px[di + 2] = src[si + 2]; px[di + 3] = 255;
+    }
+    return png.encode(W, H, px);
 }
 
 /* 240x120: black, the M stripes, the bird and a pipe. */
@@ -63,11 +92,17 @@ function preview(atlas) {
     return png.encode(W, H, px);
 }
 
+function mkdirs(dir) {
+    if (fs.existsSync(dir)) return;
+    mkdirs(path.dirname(dir));
+    fs.mkdirSync(dir);
+}
+
 if (require.main === module) {
     var files = outputs();
     Object.keys(files).forEach(function (rel) {
         var p = path.join(ROOT, rel);
-        if (!fs.existsSync(path.dirname(p))) fs.mkdirSync(path.dirname(p), { recursive: true });
+        mkdirs(path.dirname(p));
         fs.writeFileSync(p, files[rel]);
         console.log(rel + ' (' + files[rel].length + ' bytes)');
     });

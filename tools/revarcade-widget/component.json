@@ -1,0 +1,15 @@
+{
+  "id": "revarcade-widget",
+  "kind": "tool",
+  "version": "0.1.0",
+  "title": "Rev Arcade widget",
+  "description": "Optional: a widget entry \"Rev Arcade\" of its own in the cluster's widget menu, with the cluster's artwork blacked out behind it. Takes effect at the next head-unit start.",
+  "mguHmi": ["ID8"],
+  "requires": { "cluster-render": "0.5.10" },
+  "uninstallable": true,
+  "files": [
+    { "path": "cluster-render.d/revarcade.conf", "from": "cluster-render.d/revarcade.conf", "mode": "0644" },
+    { "path": "preview.png", "from": "preview.png", "mode": "0644" }
+  ],
+  "restart": []
+}

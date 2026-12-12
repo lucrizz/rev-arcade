@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "lucrizz_revarcade",
+      "kind": "app",
+      "path": "apps/lucrizz_revarcade",
+      "build": "unit",
+      "title": "Rev Arcade",
+      "description": "Rev Bird in the middle of the cluster: a throttle blip makes the bird jump. Plays only at a standstill.",
+      "requires": { "cluster-render": "0.5.10" },
+      "uninstallable": true,
+      "mguHmi": ["ID8"]
+    },
+    {
+      "id": "revarcade-widget",
+      "kind": "tool",
+      "path": "tools/revarcade-widget",
+      "title": "Rev Arcade widget",
+      "description": "Optional: Rev Arcade's own entry in the cluster's widget menu. Takes effect at the next head-unit start.",
+      "requires": { "cluster-render": "0.5.10" },
+      "optional": true,
+      "uninstallable": true,
+      "mguHmi": ["ID8"]
+    }
+  ]
+}

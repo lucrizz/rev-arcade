@@ -1,0 +1,14 @@
+Rev Arcade (lucrizz_revarcade)
+
+javascript/app.js is built on the head unit from the app's modules and the
+oap-sdk of a BMW app already on it (the donor); the oap-sdk is not part of
+this package.
+
+- The app's own modules: MIT (LICENSE in the repository).
+- cluster_render_client.js: MPL-2.0, Copyright (C) 2026 Robert Nisipeanu,
+  from github.com/robertnisipeanu/idrive-apps native/cluster-render/js,
+  unchanged. Its source is that file; the license text is at
+  https://mozilla.org/MPL/2.0/ .
+- permissions.json: taken from github.com/robertnisipeanu/mgu-store
+  apps/robertn_store/package/permissions.json (the OAP app permissions
+  every app there carries).

@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "lucrizz_revarcade",
+  "version": "0.1.0",
+  "tree": "package",
+  "modules": [
+    "src/lucrizz_revarcade.js",
+    "src/config.js",
+    "src/rng.js",
+    "src/blip.js",
+    "src/sprites.js",
+    "src/game.js",
+    "src/shaders.js",
+    "src/planner.js",
+    "src/cluster_backend.js",
+    "src/cluster_render_client.js",
+    "src/car.js"
+  ],
+  "sdk": [
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging"
+  ]
+}
