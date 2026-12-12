@@ -267,7 +267,7 @@ function createGame(opts) {
             list.push(text('score', String(s.score), cx, PLAY.y + 14, 48, 'center', C.white));
         }
         list.push(text('best', 'REKORD ' + s.highscore, PLAY.x + PLAY.w - 12, groundTop + 16, 16, 'right', C.grey));
-        var mid = PLAY.y + Math.round(PLAY.h * 0.3);
+        var mid = PLAY.y + Math.round(PLAY.h * 0.16);
         if (s.phase === 'ready') {
             list.push(text('title', 'REV BIRD', cx, mid, 48, 'center', C.mLight));
             list.push(text('msg', 'GASSTOSS ZUM START', cx, mid + 72, 24, 'center', C.white));

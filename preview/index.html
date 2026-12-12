@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rev Arcade – Vorschau</title>
+<style>
+  :root { --bg: #0b0d12; --panel: #141821; --line: #2a3140; --text: #e6e9ef; --dim: #8b93a3;
+          --m-light: #1c87dc; --m-dark: #142873; --m-red: #e4221a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  .stripe { width: 36px; height: 10px; background: linear-gradient(90deg, var(--m-light) 0 33%, var(--m-dark) 33% 66%, var(--m-red) 66%); }
+  main { padding: 16px; display: grid; gap: 16px; }
+  .stage { position: relative; width: 100%; aspect-ratio: 2240 / 896; background: #000; border: 1px solid var(--line); }
+  .stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage canvas { image-rendering: pixelated; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .card h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 0 0 8px; font-weight: 600; }
+  label { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  label span.v { margin-left: auto; font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; }
+  input[type=range] { flex: 1; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { background: transparent; color: var(--text); border: 0; padding: 6px 10px; cursor: pointer; font: inherit; }
+  .seg button.on { background: var(--m-light); color: #fff; }
+  button.big { background: var(--m-light); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  .stats { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-variant-numeric: tabular-nums; }
+  .stats dt { color: var(--dim); }
+  .stats dd { margin: 0; text-align: right; }
+  .bar { height: 8px; background: #000; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--m-red); }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font: 12px ui-monospace, monospace; }
+  .note { color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="stripe"></div>
+  <h1>Rev Arcade – Vorschau der Kombi-Fläche (2240×896)</h1>
+</header>
+<main>
+  <div class="stage" id="stage">
+    <canvas id="screen" width="2240" height="896"></canvas>
+    <svg id="overlay" viewBox="0 0 2240 896" preserveAspectRatio="none"></svg>
+  </div>
+  <div class="controls">
+    <div class="card">
+      <h2>Sichtbarer Bereich</h2>
+      <div class="seg" id="layout">
+        <button data-l="m" class="on">M-Layout</button>
+        <button data-l="normal">Normales Layout</button>
+        <button data-l="none">Aus</button>
+      </div>
+      <label><input type="checkbox" id="dim" checked> Unsichtbares abdunkeln</label>
+      <label><input type="checkbox" id="shown" checked> Widget im Kombi angezeigt</label>
+      <p class="note">Gestrichelt: Spielfeld. Rot: schwarzer Ausschnitt oben in der Mitte (Höhe laut Doku ≈ 167 px, Breite offen).</p>
+    </div>
+    <div class="card">
+      <h2>Signale</h2>
+      <label>Drehzahl <input type="range" id="rpm" min="0" max="7600" step="50" value="850"><span class="v" id="rpmV"></span></label>
+      <label>Tempo <input type="range" id="speed" min="0" max="60" step="1" value="0"><span class="v" id="speedV"></span></label>
+      <label>Stoßstärke <input type="range" id="stab" min="0.2" max="1" step="0.05" value="0.7"><span class="v" id="stabV"></span></label>
+      <label>Pedal <div class="bar" style="flex:1"><i id="pedal"></i></div><span class="v" id="pedalV"></span></label>
+      <p class="note"><kbd>Leertaste</kbd> = Gasstoß · <kbd>R</kbd> = neues Spiel (neuer Seed)</p>
+    </div>
+    <div class="card">
+      <h2>Messung</h2>
+      <dl class="stats">
+        <dt>Bildrate (Vorschau)</dt><dd id="fps">–</dd>
+        <dt>Cluster: laufend</dt><dd id="rate">–</dd>
+        <dt>Cluster: Spitze (1 s)</dt><dd id="peak">–</dd>
+        <dt>Cluster: Nachrichten/s</dt><dd id="msgs">–</dd>
+        <dt>Cluster: Einrichtung</dt><dd id="setup">–</dd>
+        <dt>Phase · Punkte · Rekord</dt><dd id="status">–</dd>
+      </dl>
+      <p class="note">Geschätzt aus denselben Bildern: so viele Bytes würde das Cluster-Backend (höchstens 30 Updates/s) an cluster-render senden.</p>
+      <button class="big" id="resetHs">Rekord löschen</button>
+    </div>
+  </div>
+</main>
+<script src="/bundle.js"></script>
+</body>
+</html>
