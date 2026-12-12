@@ -26,19 +26,21 @@ var PALETTE = {
     H: [120, 190, 245, 255]   // highlight
 };
 
-/* The bird without its wing; the wing is painted over the body per frame. */
+/* The bird without its wing (a round body, a pointed red beak, the three
+ * M colours as a stripe along its side); the wing is painted over the body
+ * per frame. */
 var BIRD_BODY = [
-    '......BBBBBB.....',
-    '....BBLLLLLLBB...',
-    '...BLLLLLLLBWWB..',
-    '..BLLLLLLLBWWBWB.',
-    '.BLLLLLLLLBWWBWB.',
-    'BLLLLLLLLLBWWWWB.',
-    'BLLLLLLLLLLBBBBBB',
-    'BLLLLLLLLLBRRRRRB',
-    '.BLLLLLLLBRBBBBB.',
-    '.BLLLLLLLLBRRRRB.',
-    '..BBLLLLLLLBBBB..',
+    '.....BBBBBB......',
+    '...BBLLLLLLBB....',
+    '..BLLLLLLLWWWB...',
+    '.BLLLLLLLWWBBWB..',
+    '.BLLLLLLLWWBBWB..',
+    'BLLLLLLLLLWWWBB..',
+    'BLLLLLLLLLLLBRRB.',
+    'BLLLLLLLLLLLBRRRB',
+    '.BLLLLLLLLLLBRRB.',
+    '.BLHHDDRRLLLLBB..',
+    '..BBLLLLLLLBB....',
     '....BBBBBBB......'
 ];
 var WING = ['DDDDD.', 'DDDDDD', '.DDDD.'];
@@ -173,7 +175,7 @@ function buildAtlas() {
         var c = CELLS[name];
         var grey = name === 'bird_dead';
         paintRows(px, c.x, c.y, birdRows(name), function (ch) {
-            if (grey && (ch === 'L' || ch === 'D' || ch === 'R')) return ch === 'D' ? PALETTE.B : PALETTE.G;
+            if (grey && (ch === 'L' || ch === 'D' || ch === 'R' || ch === 'H')) return ch === 'D' ? PALETTE.B : PALETTE.G;
             return PALETTE[ch];
         });
     });
