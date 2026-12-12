@@ -1,6 +1,6 @@
 {
   "name": "rev-arcade",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Rev Arcade: ein Minispiel in der Mitte des Kombiinstruments (iDrive 8, cluster-render)",
   "license": "MIT",

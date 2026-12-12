@@ -68,6 +68,10 @@ function writeSettings(s) {
     }
 }
 
+/* start reasons that bring the app to the front (as in the Store) */
+const FOREGROUND_REASONS = ['ENTRY_POINT', 'LUM', 'BOOKMARK', 'START_WIDGET', 'TRIGGER_HMI', 'SPEECH_COMMAND'];
+const ENTRY_TWICE_MS = 3000;
+
 class RevArcade extends OnlineApp {
     constructor() {
         super();
@@ -87,6 +91,9 @@ class RevArcade extends OnlineApp {
         this._written = {};
         this._lastPress = 0;
         this._shutdownPromise = null;
+        this._entryOpen = null;
+        this._entryMapped = false;   // the tile's entry state mapped
+        this._entryPending = null;   // a tap that came before that
 
         this.on('initialized', () => {
             this._appInitialized().catch((err) => logger.error(`init failed: ${err && err.message}`));
@@ -103,10 +110,32 @@ class RevArcade extends OnlineApp {
         if (!this.rhmiApplication) {
             return this.initialized();
         }
+        /* A tap on the tile of an app that is not running starts it: the
+         * tap's entryPointExecute then comes before the tile is mapped and
+         * is lost. Like the Store, a foreground start registers active and
+         * opens the last executed entry point once it is mapped. */
+        const foreground = this._startedForeground();
         return this._setupRhmi()
             .then(() => this._registerEntryPoints())
-            .then(() => this.initialized())
-            .then(() => this._render());
+            .then(() => {
+                if (foreground && this.registerActive) this.registerActive();
+                return this.initialized();
+            })
+            .then(() => {
+                this._render();
+                const last = this._entryPending ||
+                    (this.getLastExecutedEntryPointUuid && this.getLastExecutedEntryPointUuid());
+                this._entryPending = null;
+                if (last) return this._onEntryPointExecute(last);
+                if (foreground) return this._openPage();
+                return undefined;
+            });
+    }
+
+    _startedForeground() {
+        const data = this.getVisibilityData && this.getVisibilityData();
+        const reason = (data && data.reason) || this.startReason;
+        return FOREGROUND_REASONS.indexOf(reason) >= 0;
     }
 
     /* --- the game loop: only while the game is on ----------------------- */
@@ -199,15 +228,42 @@ class RevArcade extends OnlineApp {
         const uuid = ours.getDescription().uuid;
         return ours.init()
             .then(() => this.rhmiApplication.mapEntryState(uuid, this._comp[N.state]))
+            .then(() => { this._entryMapped = true; })
             .then(() => ours.setAvailability('ENABLED'))
             .then(() => logger.info('entry point ENABLED'));
     }
 
+    /* A tap on a running app's tile can come twice (execute and the
+     * foreground start's catch-up): the second within ENTRY_TWICE_MS is the
+     * same tap. The HMI takes an entry state only for 10 s from the tap;
+     * after that it answers INVALID_UUID, and the page is opened directly. */
     _onEntryPointExecute(uuid) {
         if (this._shutdownPromise || !this.rhmiApplication || !uuid) return Promise.resolve();
+        if (!this._entryMapped) {
+            this._entryPending = uuid;   /* opened once the tile is mapped */
+            return Promise.resolve();
+        }
+        const last = this._entryOpen;
+        if (last && last.uuid === uuid && Date.now() - last.at < ENTRY_TWICE_MS) return last.done;
         this._render();
-        return Promise.resolve(this.rhmiApplication.openEntryState(uuid))
-            .catch((err) => logger.warn(`openEntryState failed: ${err && (err.message || err)}`));
+        const done = Promise.resolve(this.rhmiApplication.openEntryState(uuid))
+            .catch((err) => {
+                const msg = String(err && (err.message || err));
+                if (this._shutdownPromise || !/INVALID_UUID/.test(msg)) {
+                    logger.warn(`openEntryState failed: ${msg}`);
+                    return undefined;
+                }
+                logger.info('openEntryState refused; opening the page directly');
+                return this._openPage();
+            });
+        this._entryOpen = { uuid, at: Date.now(), done };
+        return done;
+    }
+
+    _openPage() {
+        if (this._shutdownPromise || !this.rhmiApplication) return Promise.resolve();
+        return Promise.resolve(this.rhmiApplication.openState(this._comp[N.state]))
+            .catch((err) => logger.warn(`openState failed: ${err && (err.message || err)}`));
     }
 
     _statusText() {

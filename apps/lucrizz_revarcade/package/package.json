@@ -1,6 +1,6 @@
 {
   "name": "lucrizz_revarcade",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rev Arcade: Rev Bird in der Mitte des Kombis (cluster-render), nur im Stand",
   "private": false,
   "main": "javascript/runner.js",
